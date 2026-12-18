@@ -1,67 +1,61 @@
-# Payload Blank Template
+# Pattem Multi-Tenant Platform
 
-This template comes configured with the bare minimum to get started on anything you need.
+One **Payload CMS** (admin, API, MongoDB) that manages the content of **five separate websites**.
+Each website is its own Next.js + Tailwind app in `sites/`, with its own design.
+
+| Website | Tenant slug | Local URL | Folder | Design |
+|---|---|---|---|---|
+| Pattem Media | `pattem-media` | http://localhost:4101 | `sites/pattem-media` | generic blocks |
+| Pattem International | `pattem-international` | http://localhost:4102 | `sites/pattem-international` | `intl*` blocks |
+| Pattem Retail | `pattem-retail` | http://localhost:4103 | `sites/pattem-retail` | generic blocks |
+| Pattem Foodworks | `pattem-foodwork` | http://localhost:4104 | `sites/pattem-foodwork` | `ffw*` blocks |
+| Pattem Foundation | `pattem-foundation` | http://localhost:4105 | `sites/pattem-foundation` | generic blocks |
+
+The CMS runs on http://localhost:3000 (`/admin`, `/api`). Full documentation: **[docs/README.md](docs/README.md)**.
 
 ## Quick start
 
-This template can be deployed directly from our Cloud hosting and it will setup MongoDB and cloud S3 object storage for media.
+Run everything from the project root unless stated otherwise.
 
-## Quick Start - local setup
+```bash
+cp .env.example .env          # set DATABASE_URL and PAYLOAD_SECRET
+pnpm install
+pnpm dev                      # CMS on :3000
+pnpm seed                     # super admin, 5 tenants, sample pages and posts (dev only)
+pnpm seed:intl                # Pattem International design blocks (add --force to overwrite)
+pnpm seed:ffw                 # Pattem Foodworks design blocks (add --force to overwrite)
+```
 
-To spin up this template locally, follow these steps:
+Then start a website (each in its own terminal):
 
-### Clone
+```bash
+cd sites/pattem-foodwork && pnpm install --ignore-workspace && pnpm dev
+```
 
-After you click the `Deploy` button above, you'll want to have standalone copy of this repo on your machine. If you've already cloned this repo, skip to [Development](#development).
+Seed scripts only exist in the root `package.json`. Running `pnpm seed:*` inside `sites/*` fails with "Command not found".
+Seeding refuses to run when `NODE_ENV=production`. Seed logins are local development values in `scripts/seed.ts`.
 
-### Development
+## Scripts (root)
 
-1. First [clone the repo](#clone) if you have not done so already
-2. `cd my-project && cp .env.example .env` to copy the example environment variables. You'll need to add the `MONGODB_URL` from your Cloud project to your `.env` if you want to use S3 storage and the MongoDB database that was created for you.
+| Script | Purpose |
+|---|---|
+| `pnpm dev` / `build` / `start` | CMS dev server, build, production server |
+| `pnpm seed` | Super admin, 5 tenants, home + about pages, 3 posts each, one tenant admin each |
+| `pnpm seed:intl` | Fill the Pattem International home page with the 9 `intl*` blocks and 2 posts |
+| `pnpm seed:ffw` | Fill the Pattem Foodworks home page with the 9 `ffw*` blocks |
+| `pnpm generate:types` | Regenerate `src/payload-types.ts` after changing collections or blocks |
+| `pnpm lint`, `test:int`, `test:e2e` | Lint, Vitest, Playwright |
 
-3. `pnpm install && pnpm dev` to install dependencies and start the dev server
-4. open `http://localhost:3000` to open the app in your browser
+## How it fits together
 
-That's it! Changes made in `./src` will be reflected in your app. Follow the on-screen instructions to login and create your first admin user. Then check out [Production](#production) once you're ready to build and serve your app, and [Deployment](#deployment) when you're ready to go live.
+- **Collections:** Users (roles `super-admin` / `user`), Tenants, Pages (`layout` blocks), Posts (blog), Media.
+- **Multi-tenant plugin** adds a `tenant` field to pages, posts and media and filters the admin by tenant.
+  Tenant users only see their own tenants; super admins see all.
+- **Blocks:** generic (`hero`, `content`, `features`, `stats`, `testimonials`, `cta`), `intl*` for
+  Pattem International (`src/blocks/international.ts`) and `ffw*` for Pattem Foodworks (`src/blocks/foodworks.ts`).
+  Every block appears in every tenant's picker; only the matching site renders it.
+- **Websites** fetch only their tenant's content over REST (`/api/pages?where[tenant.slug][equals]=...`).
+- **Live preview** is configured per tenant in `src/payload.config.ts` (`SITE_URLS`).
 
-#### Docker (Optional)
-
-If you prefer to use Docker for local development instead of a local MongoDB instance, the provided docker-compose.yml file can be used.
-
-To do so, follow these steps:
-
-- Modify the `MONGODB_URL` in your `.env` file to `mongodb://127.0.0.1/<dbname>`
-- Modify the `docker-compose.yml` file's `MONGODB_URL` to match the above `<dbname>`
-- Run `docker-compose up` to start the database, optionally pass `-d` to run in the background.
-
-## How it works
-
-The Payload config is tailored specifically to the needs of most websites. It is pre-configured in the following ways:
-
-### Collections
-
-See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for details on how to extend this functionality.
-
-- #### Users (Authentication)
-
-  Users are auth-enabled collections that have access to the admin panel.
-
-  For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/3.x/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
-
-- #### Media
-
-  This is the uploads enabled collection. It features pre-configured sizes, focal point and manual resizing to help you manage your pictures.
-
-### Docker
-
-Alternatively, you can use [Docker](https://www.docker.com) to spin up this template locally. To do so, follow these steps:
-
-1. Follow [steps 1 and 2 from above](#development), the docker-compose file will automatically use the `.env` file in your project root
-1. Next run `docker-compose up`
-1. Follow [steps 4 and 5 from above](#development) to login and create your first admin user
-
-That's it! The Docker instance will help you get up and running quickly while also standardizing the development environment across your teams.
-
-## Questions
-
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+The tenant slug must match in the Tenants record, the site's `TENANT_SLUG` env var and `SITE_URLS`.
+Note the Foodworks tenant slug is `pattem-foodwork` (no "s").

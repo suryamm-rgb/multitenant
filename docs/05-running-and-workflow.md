@@ -23,6 +23,13 @@ This creates the super admin, the five tenants, a sample home page with blocks f
 user per tenant. Logins and passwords are constants at the top of `scripts/seed.ts`
 (local development values only).
 
+**Design content for the two design-based sites** (run from the project root, after `pnpm seed`):
+```bash
+pnpm seed:intl    # Pattem International; add --force to overwrite an edited home page
+pnpm seed:ffw     # Pattem Foodworks;     add --force to overwrite an edited home page
+```
+The seed scripts live only in the root `package.json`: running them inside `sites/*` fails.
+
 **Manual:**
 1. Open http://localhost:3000/admin and create the first user.
 2. Edit that user and set **Roles** = `super-admin`.
@@ -60,6 +67,7 @@ Live preview only works if (a) the website is running, and (b) the tenant slug m
 | Task | How |
 |---|---|
 | Reset sample data | `pnpm seed` re-creates anything missing (safe to repeat) |
+| Reset a design site's home page | `pnpm seed:intl --force` or `pnpm seed:ffw --force` (discards edits to that page) |
 | Add a user for a site | Super admin -> Users -> Create -> roles `user`, add the tenant |
 | Change a site's colours | Edit its `sites/<name>/src/app/globals.css` |
 | Add a new block type | See [03-cms-setup.md](03-cms-setup.md#adding-a-new-block) |

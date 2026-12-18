@@ -32,7 +32,7 @@ GET {CMS_URL}/api/pages
 | Pattem Media | 4101 | `#0b0b12` / `#f5f5f7` / `#ff3d71` | Scrolling news ticker, headline slides up | Slide up |
 | Pattem International | 4102 | `#04121f` / `#e8f4ff` / `#38bdf8` | Rotating orbit rings | Scale in |
 | Pattem Retail | 4103 | `#fff7ed` / `#1c1917` / `#f97316` | Popping category cards, pulsing SALE badge | Pop |
-| Pattem Foodwork | 4104 | `#1a0f08` / `#fff4e5` / `#fbbf24` | Floating glowing blobs, wobbling icon | Tilt in |
+| Pattem Foodworks | 4104 | `#f5f1e8` / `#1e1b16` / `#8b3a2e` | Design-based, see 4.8 | Fade up on scroll |
 | Pattem Foundation | 4105 | `#f0fdf4` / `#14532d` / `#16a34a` | Breathing circles, slow text reveal | Blur fade |
 
 To restyle a site, edit only its own `src/app/globals.css` (variables and keyframes) and the intro
@@ -91,3 +91,29 @@ home page is made entirely of the `intl*` blocks below, and it has its own heade
 - **Simplifications vs the original:** the GSAP pinned scroll story and the animated aircraft are not
   reproduced; sections use CSS scroll-reveal and a static layout instead.
 - All `intl*` blocks appear in every tenant's block picker; only this site renders them.
+
+## 4.8 Pattem Foodworks: design-based site
+
+`sites/pattem-foodwork` is also built from an approved static design (terracotta on warm paper,
+Source Serif 4 + Public Sans). Its home page is made of the `ffw*` blocks; header and footer are code.
+
+| Design section | CMS block (`src/blocks/foodworks.ts`) | Site component (`sites/pattem-foodwork/src/blocks/ffw/`) |
+|---|---|---|
+| Hero | `ffwHero` | `Hero.tsx` |
+| Meet Foodworks (bento) | `ffwMeet` | `Meet.tsx` |
+| Rice processing steps | `ffwProcessing` | `Processing.tsx` + `components/ffw/Processing.tsx` (client) |
+| Commitment | `ffwCommitment` | `Commitment.tsx` (5 icon presets) |
+| Our foods | `ffwFoods` | `Foods.tsx` |
+| Farmers to family | `ffwFarmers` | `Farmers.tsx` |
+| Organic | `ffwOrganic` | `Organic.tsx` |
+| Partners | `ffwPartners` | `Partners.tsx` |
+| Enquiry | `ffwEnquiry` | `Enquiry.tsx` + `components/ffw/EnquiryForm.tsx` |
+
+- **Design tokens** live in `src/app/globals.css` under `@theme`; fonts are set in `src/app/layout.tsx`.
+- **Images** are optional uploads; without one a gradient placeholder is shown.
+- **Enquiry form** validates but sends nothing (no inbox approved yet).
+- **Sample content:** `pnpm seed:ffw` (use `--force` to overwrite an edited page).
+- **Simplifications vs the original:** the canvas image-sequence processing animation and the pinned
+  GSAP farmers-to-family scene are replaced by a sticky step layout and a stacked layout; the dotted
+  India map is a simple dot pattern.
+- The tenant is still named "Pattem Foodwork" with slug `pattem-foodwork`.

@@ -18,6 +18,9 @@ Problems we actually hit while building this, and their fixes.
 | `Unsupported engine` warning | Node/pnpm slightly older than `engines` | Harmless locally; upgrade Node before production |
 | `"pnpm" field in package.json is no longer read` warning | pnpm 11 moved settings | Harmless; move `onlyBuiltDependencies` to `pnpm-workspace.yaml` (`allowBuilds`) if you want it gone |
 | `favicon.ico 404` in logs | No favicon in the template | Harmless; add `src/app/favicon.ico` |
+| `Command "seed:intl" not found` (`ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL`) | Ran from `sites/<name>`; seed scripts exist only in the root | `cd` to the project root, then `pnpm seed:intl` |
+| `Home page already uses the design blocks. Use --force` | Not an error: the page is already seeded | Add `--force` only to reset it (discards edits) |
+| Tenant user sees one Hero block / no seeded blocks | User not assigned to the right tenant, or a duplicate tenant exists (e.g. `pattem international` with slug `/pattem-international`) | Use **Filter by Tenant**, add the tenant to the user, delete the duplicate |
 | Cannot log in as tenant user to the right site | Still logged in as another user | Log out first, then use `/<tenant-slug>/admin` |
 
 ## Handy checks

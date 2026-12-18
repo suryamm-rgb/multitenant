@@ -19,7 +19,7 @@ multitenant/
 
 | File | Purpose |
 |---|---|
-| `package.json` | CMS dependencies and scripts (`dev`, `build`, `seed`, `generate:types`, `lint`, `test`) |
+| `package.json` | CMS dependencies and scripts (`dev`, `build`, `seed`, `seed:intl`, `seed:ffw`, `generate:types`, `lint`, `test`) |
 | `pnpm-lock.yaml`, `pnpm-workspace.yaml` | Lockfile and pnpm settings (allowed build scripts) |
 | `.env` | **Secrets**: `DATABASE_URL`, `PAYLOAD_SECRET`. Never commit. |
 | `.env.example` | Template listing every variable the CMS reads |
@@ -79,6 +79,9 @@ multitenant/
 | Path | Purpose |
 |---|---|
 | `scripts/seed.ts` | `pnpm seed`: creates super admin, 5 tenants, a home page with blocks each, one tenant admin user each. Idempotent. Refuses to run in production |
+| `scripts/seed-international.ts` | `pnpm seed:intl`: fills the Pattem International home page with the 9 `intl*` blocks + 2 posts. Needs `--force` to overwrite an edited page |
+| `scripts/seed-foodworks.ts` | `pnpm seed:ffw`: fills the Pattem Foodworks home page with the 9 `ffw*` blocks. Needs `--force` to overwrite an edited page |
+| `src/blocks/international.ts`, `src/blocks/foodworks.ts` | Block configs for the two design-based sites |
 | `tests/int/api.int.spec.ts` | Integration test (Vitest) |
 | `tests/e2e/*.e2e.spec.ts` | Browser tests (Playwright) |
 | `tests/helpers/` | Login and test-user helpers |

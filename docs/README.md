@@ -43,7 +43,7 @@ Each website is its own Next.js + Tailwind app with its own design and animation
 | Pattem Media | `pattem-media` | http://localhost:4101 | `sites/pattem-media` |
 | Pattem International | `pattem-international` | http://localhost:4102 | `sites/pattem-international` |
 | Pattem Retail | `pattem-retail` | http://localhost:4103 | `sites/pattem-retail` |
-| Pattem Foodwork | `pattem-foodwork` | http://localhost:4104 | `sites/pattem-foodwork` |
+| Pattem Foodwork (Foodworks) | `pattem-foodwork` | http://localhost:4104 | `sites/pattem-foodwork` |
 | Pattem Foundation | `pattem-foundation` | http://localhost:4105 | `sites/pattem-foundation` |
 
 The tenant slug must match exactly in three places: the **Tenants** record in the admin, the site's

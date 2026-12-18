@@ -74,6 +74,7 @@ Image uploads with `alt` text. Public read. Local disk storage (see [deployment]
 | `stats` | `heading`, `items[]` (`value`, `label`), 1-4 items |
 | `testimonials` | `heading`, `items[]` (`quote`, `author`, `role`) |
 | `intl*` (9 blocks) | Pattem International design sections, see [04-websites.md](04-websites.md#47-pattem-international-design-based-site) |
+| `ffw*` (9 blocks) | Pattem Foodworks design sections, see [04-websites.md](04-websites.md#48-pattem-foodworks-design-based-site) |
 | `cta` | `heading` (required), `text`, `buttonLabel` (required), `buttonLink` (required) |
 
 ### Adding a new block
@@ -123,6 +124,7 @@ On the website side, `src/components/RefreshOnSave.tsx` uses `RefreshRouteOnSave
 | `pnpm dev` | CMS dev server (port 3000) |
 | `pnpm build` / `pnpm start` | Production build / run |
 | `pnpm seed` | Sample data (dev only) |
+| `pnpm seed:intl` / `pnpm seed:ffw` | Design blocks for Pattem International / Foodworks (dev only, `--force` to overwrite) |
 | `pnpm generate:types` | Regenerate `src/payload-types.ts` after changing collections |
 | `pnpm generate:importmap` | Regenerate the admin component map |
 | `pnpm test:int` / `pnpm test:e2e` | Tests |
