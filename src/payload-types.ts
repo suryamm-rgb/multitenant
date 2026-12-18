@@ -68,6 +68,9 @@ export interface Config {
   blocks: {};
   collections: {
     users: User;
+    tenants: Tenant;
+    pages: Page;
+    posts: Post;
     media: Media;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -77,6 +80,9 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
+    tenants: TenantsSelect<false> | TenantsSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
+    posts: PostsSelect<false> | PostsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -123,6 +129,13 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: string;
+  roles: ('super-admin' | 'user')[];
+  tenants?:
+    | {
+        tenant: string | Tenant;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -145,10 +158,530 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tenants".
+ */
+export interface Tenant {
+  id: string;
+  name: string;
+  /**
+   * Used in the URL: /<slug>
+   */
+  slug: string;
+  /**
+   * Optional custom domain for this tenant
+   */
+  domain?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: string;
+  tenant?: (string | null) | Tenant;
+  title: string;
+  /**
+   * "home" is the landing page. Others open at /<slug>, e.g. about
+   */
+  slug: string;
+  layout?:
+    | (
+        | {
+            heading: string;
+            subheading?: string | null;
+            buttonLabel?: string | null;
+            buttonLink?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'hero';
+          }
+        | {
+            heading?: string | null;
+            body: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'content';
+          }
+        | {
+            heading?: string | null;
+            items?:
+              | {
+                  title: string;
+                  description?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'features';
+          }
+        | {
+            heading?: string | null;
+            items?:
+              | {
+                  /**
+                   * e.g. 25+
+                   */
+                  value: string;
+                  label: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'stats';
+          }
+        | {
+            heading?: string | null;
+            items?:
+              | {
+                  quote: string;
+                  author: string;
+                  role?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'testimonials';
+          }
+        | {
+            heading: string;
+            text?: string | null;
+            buttonLabel: string;
+            buttonLink: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'cta';
+          }
+        | {
+            /**
+             * Each line is revealed one after another. The 2nd line is shown in soft blue.
+             */
+            headlineLines?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            lede?: string | null;
+            primaryLabel?: string | null;
+            primaryLink?: string | null;
+            secondaryLabel?: string | null;
+            secondaryLink?: string | null;
+            backgroundImage?: (string | null) | Media;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'intlHero';
+          }
+        | {
+            eyebrow?: string | null;
+            /**
+             * Line breaks are kept.
+             */
+            heading: string;
+            body?: string | null;
+            /**
+             * Large statement, normal weight
+             */
+            statement?: string | null;
+            /**
+             * Bold part of the statement
+             */
+            statementEmphasis?: string | null;
+            /**
+             * Text after the bold part
+             */
+            statementEnd?: string | null;
+            footLabel?: string | null;
+            footLink?: string | null;
+            note?: string | null;
+            tileImage?: (string | null) | Media;
+            images?:
+              | {
+                  image?: (string | null) | Media;
+                  alt?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'intlAbout';
+          }
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            /**
+             * Second line, shown in a softer colour
+             */
+            softHeading?: string | null;
+            lead?: string | null;
+            forkNote?: string | null;
+            modes?:
+              | {
+                  /**
+                   * e.g. 01
+                   */
+                  number: string;
+                  /**
+                   * e.g. Land
+                   */
+                  label: string;
+                  title: string;
+                  body: string;
+                  discussHeading?: string | null;
+                  discuss?:
+                    | {
+                        text: string;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  buttonLabel?: string | null;
+                  buttonLink?: string | null;
+                  /**
+                   * Optional "OR" note below the button
+                   */
+                  altNote?: string | null;
+                  image?: (string | null) | Media;
+                  caption?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'intlCapabilities';
+          }
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            softHeading?: string | null;
+            lead?: string | null;
+            items?:
+              | {
+                  title: string;
+                  body: string;
+                  id?: string | null;
+                }[]
+              | null;
+            note?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'intlTradeSupport';
+          }
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            paragraphs?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            ctaLabel?: string | null;
+            ctaLink?: string | null;
+            /**
+             * The first tile is wide, the others fill the grid in order.
+             */
+            tiles?:
+              | {
+                  title: string;
+                  body: string;
+                  art: 'map' | 'lab' | 'compliance' | 'packs' | 'docs' | 'ship';
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'intlExpertise';
+          }
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            softHeading?: string | null;
+            cards?:
+              | {
+                  tag?: string | null;
+                  title: string;
+                  body: string;
+                  fromLabel?: string | null;
+                  toLabel?: string | null;
+                  direction?: ('exporter' | 'buyer') | null;
+                  buttonLabel?: string | null;
+                  buttonLink?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'intlAudiences';
+          }
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            /**
+             * Latest posts from the Posts collection: the newest is featured.
+             */
+            postCount?: number | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'intlInsights';
+          }
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            /**
+             * Last word(s), shown underlined
+             */
+            headingUnderlined?: string | null;
+            lead?: string | null;
+            items?:
+              | {
+                  question: string;
+                  answer: string;
+                  open?: boolean | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'intlFaq';
+          }
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            lead?: string | null;
+            /**
+             * Shown above the submit button
+             */
+            notice?: string | null;
+            submitLabel?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'intlEnquiry';
+          }
+        | {
+            /**
+             * e.g. Food processing,
+             */
+            line1: string;
+            /**
+             * Small italic lead-in, e.g. from
+             */
+            line2Italic?: string | null;
+            /**
+             * e.g. farmers' fields
+             */
+            line2?: string | null;
+            /**
+             * e.g. to everyday
+             */
+            line3?: string | null;
+            /**
+             * Bold underlined word, e.g. meals.
+             */
+            line3Emphasis?: string | null;
+            description?: string | null;
+            primaryLabel?: string | null;
+            primaryLink?: string | null;
+            secondaryLabel?: string | null;
+            secondaryLink?: string | null;
+            backgroundImage?: (string | null) | Media;
+            imageAlt?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'ffwHero';
+          }
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            paragraphs?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * e.g. Pattem Group venture
+             */
+            badge?: string | null;
+            mainImage?: (string | null) | Media;
+            mainTag?: string | null;
+            wideImage?: (string | null) | Media;
+            wideTag?: string | null;
+            smallImage?: (string | null) | Media;
+            smallTag?: string | null;
+            quoteLabel?: string | null;
+            quoteMain?: string | null;
+            quoteSub?: string | null;
+            quoteLinkLabel?: string | null;
+            quoteLink?: string | null;
+            note?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'ffwMeet';
+          }
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            lead?: string | null;
+            steps?:
+              | {
+                  title: string;
+                  what?: string | null;
+                  why?: string | null;
+                  image?: (string | null) | Media;
+                  alt?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            note?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'ffwProcessing';
+          }
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            wheelImage?: (string | null) | Media;
+            points?:
+              | {
+                  text: string;
+                  icon?: ('scale' | 'leaf' | 'cog' | 'wheat' | 'pack') | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'ffwCommitment';
+          }
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            lead?: string | null;
+            families?:
+              | {
+                  /**
+                   * e.g. Staples
+                   */
+                  title: string;
+                  /**
+                   * e.g. Rice · Jowar
+                   */
+                  meta?: string | null;
+                  products?:
+                    | {
+                        name: string;
+                        description?: string | null;
+                        image?: (string | null) | Media;
+                        alt?: string | null;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                }[]
+              | null;
+            note?: string | null;
+            ctaLabel?: string | null;
+            ctaLink?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'ffwFoods';
+          }
+        | {
+            openEyebrow?: string | null;
+            openHeading: string;
+            openLead?: string | null;
+            farmerImage?: (string | null) | Media;
+            sourcingEyebrow?: string | null;
+            sourcingHeading?: string | null;
+            sourcingBody?: string | null;
+            markerNote?: string | null;
+            roleEyebrow?: string | null;
+            roleHeading?: string | null;
+            roleBody?: string | null;
+            familyEyebrow?: string | null;
+            familyHeading?: string | null;
+            familyBody?: string | null;
+            familyImage?: (string | null) | Media;
+            imageCaption?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'ffwFarmers';
+          }
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            intro?: string | null;
+            backgroundImage?: (string | null) | Media;
+            aimLabel?: string | null;
+            aimText?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'ffwOrganic';
+          }
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            path?:
+              | {
+                  title: string;
+                  body?: string | null;
+                  /**
+                   * Highlight label, e.g. Where partners belong
+                   */
+                  here?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            bannerEyebrow?: string | null;
+            bannerHeading?: string | null;
+            bannerText?: string | null;
+            bannerLabel?: string | null;
+            bannerLink?: string | null;
+            bannerImage?: (string | null) | Media;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'ffwPartners';
+          }
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            lead?: string | null;
+            roles?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            interests?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Shown after submit while no inbox is connected.
+             */
+            notice?: string | null;
+            submitLabel?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'ffwEnquiry';
+          }
+      )[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
   id: string;
+  tenant?: (string | null) | Tenant;
   alt: string;
   updatedAt: string;
   createdAt: string;
@@ -161,6 +694,31 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: string;
+  tenant?: (string | null) | Tenant;
+  title: string;
+  /**
+   * Opens at /blog/<slug>
+   */
+  slug: string;
+  /**
+   * Short summary shown on the blog list
+   */
+  excerpt?: string | null;
+  author?: string | null;
+  publishedAt?: string | null;
+  /**
+   * Blank line = new paragraph
+   */
+  body: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -189,6 +747,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: string | User;
+      } | null)
+    | ({
+        relationTo: 'tenants';
+        value: string | Tenant;
+      } | null)
+    | ({
+        relationTo: 'pages';
+        value: string | Page;
+      } | null)
+    | ({
+        relationTo: 'posts';
+        value: string | Post;
       } | null)
     | ({
         relationTo: 'media';
@@ -241,6 +811,13 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  roles?: T;
+  tenants?:
+    | T
+    | {
+        tenant?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -261,9 +838,485 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tenants_select".
+ */
+export interface TenantsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  domain?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  tenant?: T;
+  title?: T;
+  slug?: T;
+  layout?:
+    | T
+    | {
+        hero?:
+          | T
+          | {
+              heading?: T;
+              subheading?: T;
+              buttonLabel?: T;
+              buttonLink?: T;
+              id?: T;
+              blockName?: T;
+            };
+        content?:
+          | T
+          | {
+              heading?: T;
+              body?: T;
+              id?: T;
+              blockName?: T;
+            };
+        features?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    title?: T;
+                    description?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        stats?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    value?: T;
+                    label?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        testimonials?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    quote?: T;
+                    author?: T;
+                    role?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        cta?:
+          | T
+          | {
+              heading?: T;
+              text?: T;
+              buttonLabel?: T;
+              buttonLink?: T;
+              id?: T;
+              blockName?: T;
+            };
+        intlHero?:
+          | T
+          | {
+              headlineLines?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              lede?: T;
+              primaryLabel?: T;
+              primaryLink?: T;
+              secondaryLabel?: T;
+              secondaryLink?: T;
+              backgroundImage?: T;
+              id?: T;
+              blockName?: T;
+            };
+        intlAbout?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              body?: T;
+              statement?: T;
+              statementEmphasis?: T;
+              statementEnd?: T;
+              footLabel?: T;
+              footLink?: T;
+              note?: T;
+              tileImage?: T;
+              images?:
+                | T
+                | {
+                    image?: T;
+                    alt?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        intlCapabilities?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              softHeading?: T;
+              lead?: T;
+              forkNote?: T;
+              modes?:
+                | T
+                | {
+                    number?: T;
+                    label?: T;
+                    title?: T;
+                    body?: T;
+                    discussHeading?: T;
+                    discuss?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    buttonLabel?: T;
+                    buttonLink?: T;
+                    altNote?: T;
+                    image?: T;
+                    caption?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        intlTradeSupport?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              softHeading?: T;
+              lead?: T;
+              items?:
+                | T
+                | {
+                    title?: T;
+                    body?: T;
+                    id?: T;
+                  };
+              note?: T;
+              id?: T;
+              blockName?: T;
+            };
+        intlExpertise?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              paragraphs?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              ctaLabel?: T;
+              ctaLink?: T;
+              tiles?:
+                | T
+                | {
+                    title?: T;
+                    body?: T;
+                    art?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        intlAudiences?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              softHeading?: T;
+              cards?:
+                | T
+                | {
+                    tag?: T;
+                    title?: T;
+                    body?: T;
+                    fromLabel?: T;
+                    toLabel?: T;
+                    direction?: T;
+                    buttonLabel?: T;
+                    buttonLink?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        intlInsights?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              postCount?: T;
+              id?: T;
+              blockName?: T;
+            };
+        intlFaq?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              headingUnderlined?: T;
+              lead?: T;
+              items?:
+                | T
+                | {
+                    question?: T;
+                    answer?: T;
+                    open?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        intlEnquiry?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              lead?: T;
+              notice?: T;
+              submitLabel?: T;
+              id?: T;
+              blockName?: T;
+            };
+        ffwHero?:
+          | T
+          | {
+              line1?: T;
+              line2Italic?: T;
+              line2?: T;
+              line3?: T;
+              line3Emphasis?: T;
+              description?: T;
+              primaryLabel?: T;
+              primaryLink?: T;
+              secondaryLabel?: T;
+              secondaryLink?: T;
+              backgroundImage?: T;
+              imageAlt?: T;
+              id?: T;
+              blockName?: T;
+            };
+        ffwMeet?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              paragraphs?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              badge?: T;
+              mainImage?: T;
+              mainTag?: T;
+              wideImage?: T;
+              wideTag?: T;
+              smallImage?: T;
+              smallTag?: T;
+              quoteLabel?: T;
+              quoteMain?: T;
+              quoteSub?: T;
+              quoteLinkLabel?: T;
+              quoteLink?: T;
+              note?: T;
+              id?: T;
+              blockName?: T;
+            };
+        ffwProcessing?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              lead?: T;
+              steps?:
+                | T
+                | {
+                    title?: T;
+                    what?: T;
+                    why?: T;
+                    image?: T;
+                    alt?: T;
+                    id?: T;
+                  };
+              note?: T;
+              id?: T;
+              blockName?: T;
+            };
+        ffwCommitment?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              wheelImage?: T;
+              points?:
+                | T
+                | {
+                    text?: T;
+                    icon?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        ffwFoods?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              lead?: T;
+              families?:
+                | T
+                | {
+                    title?: T;
+                    meta?: T;
+                    products?:
+                      | T
+                      | {
+                          name?: T;
+                          description?: T;
+                          image?: T;
+                          alt?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
+              note?: T;
+              ctaLabel?: T;
+              ctaLink?: T;
+              id?: T;
+              blockName?: T;
+            };
+        ffwFarmers?:
+          | T
+          | {
+              openEyebrow?: T;
+              openHeading?: T;
+              openLead?: T;
+              farmerImage?: T;
+              sourcingEyebrow?: T;
+              sourcingHeading?: T;
+              sourcingBody?: T;
+              markerNote?: T;
+              roleEyebrow?: T;
+              roleHeading?: T;
+              roleBody?: T;
+              familyEyebrow?: T;
+              familyHeading?: T;
+              familyBody?: T;
+              familyImage?: T;
+              imageCaption?: T;
+              id?: T;
+              blockName?: T;
+            };
+        ffwOrganic?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              intro?: T;
+              backgroundImage?: T;
+              aimLabel?: T;
+              aimText?: T;
+              id?: T;
+              blockName?: T;
+            };
+        ffwPartners?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              path?:
+                | T
+                | {
+                    title?: T;
+                    body?: T;
+                    here?: T;
+                    id?: T;
+                  };
+              bannerEyebrow?: T;
+              bannerHeading?: T;
+              bannerText?: T;
+              bannerLabel?: T;
+              bannerLink?: T;
+              bannerImage?: T;
+              id?: T;
+              blockName?: T;
+            };
+        ffwEnquiry?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              lead?: T;
+              roles?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              interests?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              notice?: T;
+              submitLabel?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts_select".
+ */
+export interface PostsSelect<T extends boolean = true> {
+  tenant?: T;
+  title?: T;
+  slug?: T;
+  excerpt?: T;
+  author?: T;
+  publishedAt?: T;
+  body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
+  tenant?: T;
   alt?: T;
   updatedAt?: T;
   createdAt?: T;

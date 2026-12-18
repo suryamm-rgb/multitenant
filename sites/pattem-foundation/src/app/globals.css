@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+
+:root {
+  --bg: #f0fdf4;
+  --fg: #14532d;
+  --accent: #16a34a;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.25);opacity:.9}}
+@keyframes reveal{from{opacity:0;letter-spacing:.4em}to{opacity:1;letter-spacing:normal}}
+.ring{position:absolute;inset:0;margin:auto;border-radius:50%;background:radial-gradient(circle,rgba(22,163,74,.25),transparent 70%);animation:breathe 6s ease-in-out infinite}
+
+@keyframes revealIn{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:none}}
+.reveal{animation:revealIn .8s ease-out both}

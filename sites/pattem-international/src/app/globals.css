@@ -1,0 +1,331 @@
+@import 'tailwindcss';
+
+/* Design tokens from the approved Pattem International design */
+@theme inline {
+  --color-navy: #0b1733;
+  --color-navy-2: #11234d;
+  --color-navy-3: #071026;
+  --color-blue: #345cff;
+  --color-blue-soft: #9db0ff;
+  --color-blue-tint: #e9eeff;
+  --color-cool: #f5f7fa;
+  --color-ink: #0b1733;
+  --color-muted: #4a5571;
+  --color-line: #d9dfea;
+  --color-on-dark: #e7ecf7;
+  --color-muted-dark: #aeb9d3;
+  --font-head: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Variables used by the shared blog / generic page components */
+:root {
+  --bg: #ffffff;
+  --fg: #0b1733;
+  --accent: #345cff;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-head);
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-blue);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ---------- reusable component classes (Tailwind @apply) ---------- */
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[1264px] px-4 sm:px-8;
+  }
+  .sec {
+    @apply py-20 md:py-24 lg:py-32;
+  }
+  .eyebrow {
+    @apply mb-5 flex items-center gap-3 text-[0.8125rem] font-semibold tracking-[0.08em] text-blue uppercase;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply h-0.5 w-6 flex-none bg-current;
+  }
+  .on-dark .eyebrow {
+    @apply text-blue-soft;
+  }
+  .h2 {
+    @apply font-head leading-[1.04] font-bold tracking-[-0.032em];
+    font-size: clamp(2.25rem, 1.35rem + 3.1vw, 4.25rem);
+  }
+  .h3 {
+    @apply font-head leading-tight font-bold tracking-[-0.015em];
+    font-size: clamp(1.375rem, 1.15rem + 0.75vw, 1.75rem);
+  }
+  .lead {
+    @apply text-muted;
+    font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
+    line-height: 1.6;
+  }
+  .on-dark .lead {
+    @apply text-muted-dark;
+  }
+  .soft {
+    @apply text-muted;
+  }
+  .on-dark .soft {
+    @apply text-blue-soft;
+  }
+  .btn {
+    @apply inline-flex items-center gap-2.5 rounded-md border-[1.5px] border-transparent px-[22px] py-4 text-base leading-tight font-semibold no-underline transition-colors duration-200;
+  }
+  .btn-dark {
+    @apply bg-navy text-white hover:bg-blue;
+  }
+  .btn-glass {
+    @apply rounded-full border-white bg-white px-[26px] py-[15px] text-navy shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] hover:bg-blue-tint;
+  }
+}
+
+/* ---------- scroll reveal (CSS only, no JS) ---------- */
+@keyframes rvIn {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  .rv {
+    animation: rvIn linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
+  }
+}
+/* legacy class used by the generic blog/page components */
+@keyframes revealIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.reveal {
+  animation: revealIn 0.8s ease-out both;
+}
+
+/* ---------- hero ---------- */
+@keyframes lineUp {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, -4%, 0) scale(1.08);
+  }
+}
+@keyframes cueDrop {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+.ln-in {
+  display: block;
+  animation: lineUp 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.fade-in {
+  animation: fadeUp 0.9s ease-out both;
+}
+
+/* ---------- trade-support diagram (from the design) ---------- */
+@keyframes flowDash {
+  to {
+    stroke-dashoffset: -60;
+  }
+}
+.sup-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sup-diagram .track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 2;
+}
+.sup-diagram .flow {
+  fill: none;
+  stroke: #345cff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 14 16;
+  animation: flowDash 2.4s linear infinite;
+}
+.sup-diagram .info {
+  fill: none;
+  stroke: #9db0ff;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 6;
+}
+.sup-diagram .tie {
+  stroke: rgba(157, 176, 255, 0.45);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+}
+.sup-diagram .node {
+  fill: #0b1733;
+  stroke: #fff;
+  stroke-width: 2.5;
+}
+.sup-diagram .core {
+  fill: #345cff;
+}
+.sup-diagram .inode {
+  fill: #11234d;
+  stroke: #9db0ff;
+  stroke-width: 2;
+}
+.sup-diagram .pill {
+  fill: #11234d;
+  stroke: rgba(157, 176, 255, 0.5);
+  stroke-width: 1.5;
+}
+.sup-diagram .pt {
+  font-family: var(--font-manrope), sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+  fill: #fff;
+}
+.sup-diagram .lab {
+  font-family: var(--font-plex), sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  fill: #aeb9d3;
+}
+.sup-diagram .pulse {
+  display: none;
+}
+
+/* ---------- expertise illustrations (from the design) ---------- */
+@keyframes xpPulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+.xp-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.xp-art .fillA {
+  fill: var(--color-blue);
+}
+.xp-art .fillA.soft {
+  opacity: 0.35;
+}
+.xp-art .strokeA {
+  stroke: var(--color-blue);
+}
+.xp-art text.pk {
+  font-family: var(--font-manrope), sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  fill: #0b1733;
+}
+.xp-art .pins text {
+  font-family: var(--font-plex), sans-serif;
+  font-weight: 600;
+  font-size: 11.5px;
+  fill: #0b1733;
+}
+.xp-art .pins .dot {
+  fill: var(--color-blue);
+  stroke: #fff;
+  stroke-width: 2;
+}
+.xp-art .pins .ring {
+  fill: var(--color-blue);
+  opacity: 0.25;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xpPulse 2.4s ease-out infinite;
+}
+.xp-art .pins g:nth-child(2) .ring {
+  animation-delay: 0.6s;
+}
+.xp-art .pins g:nth-child(3) .ring {
+  animation-delay: 1.2s;
+}
+.xp-art .pins g:nth-child(4) .ring {
+  animation-delay: 1.8s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ln-in,
+  .fade-in,
+  .rv,
+  .reveal,
+  .sup-diagram .flow,
+  .xp-art .pins .ring {
+    animation: none !important;
+  }
+}
